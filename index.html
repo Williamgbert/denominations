@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Denomination Explorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .filter-select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .random-btn, .compare-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .random-btn:hover, .compare-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .tradition-group {
+            margin-bottom: 25px;
+        }
+
+        .tradition-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .denomination-item {
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .denomination-item:hover {
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .denomination-item.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .denomination-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .content-area {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            min-height: 600px;
+        }
+
+        .denomination-profile {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .denomination-profile.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f0f0f0;
+        }
+
+        .profile-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .profile-title h2 {
+            font-size: 2.2rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .profile-subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .section-title:hover {
+            background: #f8f9ff;
+        }
+
+        .section-content {
+            padding: 0 20px;
+            line-height: 1.6;
+        }
+
+        .section-content.collapsed {
+            display: none;
+        }
+
+        .expand-icon {
+            margin-left: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .expand-icon.rotated {
+            transform: rotate(180deg);
+        }
+
+        .theology-list, .figures-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .theology-list li, .figures-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .theology-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .figures-list li {
+            padding-left: 0;
+        }
+
+        .tooltip {
+            position: relative;
+            cursor: help;
+            color: #667eea;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .timeline-date {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-weight: 600;
+            min-width: 80px;
+            text-align: center;
+            margin-right: 20px;
+        }
+
+        .timeline-content {
+            flex: 1;
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .comparison-mode {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .comparison-mode.active {
+            display: grid;
+        }
+
+        .comparison-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .compare-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .readings-list {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .readings-list ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .readings-list li {
+            padding: 5px 0;
+            color: #666;
+        }
+
+        .founding-history {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 20px;
+            line-height: 1.7;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+        }
+
+        .founding-history p {
+            margin-bottom: 15px;
+        }
+
+        .founding-history strong {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .sidebar {
+                position: static;
+                max-height: none;
+                order: 2;
+            }
+
+            .content-area {
+                order: 1;
+                padding: 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            
+            .search-box {
+                min-width: auto;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .profile-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 1.4rem;
+            }
+
+            .profile-title h2 {
+                font-size: 1.8rem;
+            }
+
+            .comparison-mode {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .timeline-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .timeline-date {
+                margin-right: 0;
+                margin-bottom: 5px;
+            }
+
+            .denomination-item {
+                padding: 12px;
+                margin: 8px 0;
+            }
+
+            .denomination-icon {
+                width: 28px;
+                height: 28px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .content-area {
+                padding: 15px;
+            }
+
+            .founding-history {
+                padding: 15px;
+            }
+
+            .section-title {
+                font-size: 1.2rem;
+                padding: 8px;
+            }
+
+            .profile-title h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⛪ Denomination Explorer</h1>
+            <p>Discover the rich history and diversity of Christian traditions</p>
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search denominations...">
+                <span class="search-icon">🔍</span>
+            </div>
+            <select class="filter-select" id="traditionFilter">
+                <option value="">All Traditions</option>
+                <option value="Catholic">Catholic</option>
+                <option value="Eastern Orthodox">Eastern Orthodox</option>
+                <option value="Oriental Orthodox">Oriental Orthodox</option>
+                <option value="Anglican">Anglican</option>
+                <option value="Lutheran">Lutheran</option>
+                <option value="Reformed">Reformed</option>
+                <option value="Baptist">Baptist</option>
+                <option value="Methodist">Methodist</option>
+                <option value="Pentecostal">Pentecostal</option>
+                <option value="Restorationist">Restorationist</option>
+                <option value="Evangelical">Evangelical</option>
+            </select>
+            <button class="random-btn" onclick="loadRandomDenomination()">🎲 Surprise Me!</button>
+            <button class="compare-btn" onclick="toggleComparisonMode()">⚖️ Compare</button>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div id="denominationList"></div>
+            </div>
+
+            <div class="content-area">
+                <div id="singleView">
+                    <div id="denominationProfiles"></div>
+                </div>
+
+                <div id="comparisonView" class="comparison-mode">
+                    <div class="comparison-card">
+                        <h3>Select First Denomination</h3>
+                        <select class="compare-select" id="compare1"></select>
+                        <div id="compareContent1"></div>
+                    </div>
+                    <div class="comparison-card">
+                        <h3>Select Second Denomination</h3>
+                        <select class="compare-select" id="compare2"></select>
+                        <div id="compareContent2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const denominationsData = {
+            "Catholic": [
+                {
+                    id: "roman-catholic",
+                    name: "Roman Catholic Church",
+                    icon: "RC",
+                    founded: "33 AD, Jerusalem (traditional dating)",
+                    founder: "Jesus Christ (Catholic teaching), organized by the Apostles",
+                    tradition: "Catholic",
+                    foundingHistory: "According to Catholic teaching, the Church was founded by Jesus Christ when he appointed Peter as the first Pope ('You are Peter, and on this rock I will build my church' - Matthew 16:18). The early Church developed through the apostolic period, survived Roman persecution, and became the official religion of the Roman Empire under Constantine in 313 AD. The papal system evolved gradually, with the Bishop of Rome claiming primacy over other bishops. The Church's institutional structure solidified through various councils, particularly the Council of Nicaea (325 AD) which established core Christian doctrines. Medieval Catholicism reached its zenith with the papal monarchy, Crusades, and scholastic theology, before facing the Protestant Reformation challenge in the 16th century.",
+                    theology: [
+                        "Papal infallibility when speaking ex cathedra on matters of faith and morals",
+                        "Seven sacraments as channels of grace: Baptism, Confirmation, Eucharist, Penance, Anointing of the Sick, Holy Orders, Matrimony",
+                        "Transubstantiation - bread and wine become the actual body and blood of Christ during Mass",
+                        "Veneration (not worship) of Mary as Mother of God and saints as intercessors",
+                        "Purgatory as a state of purification before heaven, aided by prayers and indulgences",
+                        "Scripture and Sacred Tradition as twin sources of divine revelation, interpreted by the Magisterium",
+                        "Apostolic succession - unbroken line of bishops from the apostles",
+                        "Natural law and reason as compatible with faith",
+                        "Social teaching emphasizing human dignity, preferential option for the poor"
+                    ],
+                    controversies: [
+                        "Protestant Reformation (1517) - Martin Luther's 95 Theses challenged indulgences, papal authority, and salvation by works. Led to permanent split and religious wars across Europe",
+                        "Galileo Affair (1633) - Condemnation of heliocentrism created lasting tension between Church and science, though later reconciled",
+                        "Crusades (1095-1291) - Military campaigns to reclaim Holy Land resulted in violence against Muslims, Jews, and Eastern Christians",
+                        "Inquisitions (12th-19th centuries) - Tribunals to combat heresy led to persecution, torture, and execution of thousands",
+                        "Vatican II Reforms (1962-65) - Modernizing changes in liturgy, ecumenism, and religious freedom sparked traditionalist resistance",
+                        "Clerical abuse scandals (1980s-present) - Widespread sexual abuse by priests and institutional cover-ups damaged Church credibility globally",
+                        "Liberation Theology debates - Latin American movement mixing Marxist analysis with Christian theology faced Vatican opposition"
+                    ],
+                    figures: [
+                        "Pope Francis (2013-present) - First Jesuit and Latin American pope, emphasizes social justice, environmental care, and pastoral mercy",
+                        "Saint Thomas Aquinas (1225-1274) - Dominican theologian who synthesized Aristotelian philosophy with Christian doctrine in Summa Theologica",
+                        "Saint Augustine (354-430) - Bishop of Hippo whose writings on grace, original sin, and just war theory shaped Western Christianity",
+                        "Pope John XXIII (1958-1963) - Convened Vatican II, promoted ecumenism and aggiornamento (updating) of the Church",
+                        "Mother Teresa (1910-1997) - Missionary to Calcutta's poor, Nobel Peace Prize winner, canonized as saint in 2016",
+                        "Saint Francis of Assisi (1181-1226) - Founded Franciscan order, emphasized poverty, nature, and peace"
+                    ],
+                    impact: "The world's largest Christian denomination with 1.3 billion members (17.7% of global population). Operates the world's largest non-governmental school system and healthcare network. Maintains diplomatic relations with 183 countries through Vatican City. Significant cultural influence through art, architecture, music, and literature. Strong presence in Latin America (48% of Catholics), Europe (22%), sub-Saharan Africa (16%), and Asia-Pacific (12%). Major voice in global issues including peace, social justice, and environmental protection.",
+                    timeline: [
+                        { date: "33 AD", event: "Traditional founding by Jesus Christ, Peter appointed as first Pope" },
+                        { date: "64 AD", event: "First major persecution under Emperor Nero, martyrdom of Peter and Paul" },
+                        { date: "313 AD", event: "Constantine's Edict of Milan legalizes Christianity in Roman Empire" },
+                        { date: "325 AD", event: "Council of Nicaea establishes Nicene Creed and condemns Arianism" },
+                        { date: "800 AD", event: "Charlemagne crowned Holy Roman Emperor, beginning of Christendom" },
+                        { date: "1054", event: "Great Schism splits Eastern Orthodox and Roman Catholic Churches" },
+                        { date: "1095", event: "Pope Urban II launches First Crusade to reclaim Holy Land" },
+                        { date: "1517", event: "Protestant Reformation begins with Luther's 95 Theses" },
+                        { date: "1545-63", event: "Council of Trent responds to Protestant Reformation" },
+                        { date: "1870", event: "First Vatican Council declares papal infallibility" },
+                        { date: "1962-65", event: "Second Vatican Council modernizes Church practices and theology" }
+                    ],
+                    readings: [
+                        "Catechism of the Catholic Church",
+                        "Vatican II Documents",
+                        "Summa Theologica by Thomas Aquinas",
+                        "The Spirit of the Liturgy by Joseph Ratzinger"
+                    ]
+                }
+            ],
+            "Eastern Orthodox": [
+                {
+                    id: "russian-orthodox",
+                    name: "Russian Orthodox Church",
+                    icon: "RO",
+                    founded: "988 AD, Kiev",
+                    founder: "Prince Vladimir I of Kiev",
+                    tradition: "Eastern Orthodox",
+                    foundingHistory: "The Russian Orthodox Church traces its origins to the Baptism of Rus' in 988 AD when Prince Vladimir I of Kiev converted to Christianity and made it the state religion. The church initially fell under the jurisdiction of the Patriarch of Constantinople. In 1448, the Russian church declared autocephaly (independence), and in 1589, the Moscow Patriarchate was established. The church survived the Mongol invasions, flourished under the Tsars, faced severe persecution under Soviet rule (1917-1991), and experienced a dramatic revival after the fall of communism. Today it is the largest Orthodox church in the world.",
+                    theology: [
+                        "Theosis (deification) as the ultimate goal of Christian life",
+                        "Seven sacraments (mysteries): Baptism, Chrismation, Eucharist, Confession, Ordination, Marriage, Holy Unction",
+                        "Iconography as 'windows to heaven' - veneration of icons as aids to prayer",
+                        "Conciliar authority - decisions made by councils of bishops",
+                        "Apostolic succession through episcopal ordination",
+                        "Scripture and Holy Tradition as sources of revelation",
+                        "Trinity without filioque - Holy Spirit proceeds from Father alone",
+                        "Symphonia - harmony between church and state",
+                        "Monasticism as highest form of Christian life"
+                    ],
+                    controversies: [
+                        "Great Schism (1054) - Split with Roman Catholic Church over papal authority and filioque",
+                        "Old Believer Schism (1666) - Split over liturgical reforms, creating lasting divisions",
+                        "Soviet persecution (1917-1991) - Massive destruction of churches, martyrdom of clergy and faithful",
+                        "Sergianist controversy - Debates over church accommodation with Soviet regime",
+                        "Ukrainian Orthodox independence (2019) - Tensions with Constantinople over autocephaly",
+                        "Political involvement - Criticism of close ties with Russian government",
+                        "Ecumenical relations - Conservative stance on interfaith dialogue"
+                    ],
+                    figures: [
+                        "Patriarch Kirill (2009-present) - Current Patriarch of Moscow and All Rus'",
+                        "Saint Sergius of Radonezh (1314-1392) - Monastic reformer, patron saint of Russia",
+                        "Saint Seraphim of Sarov (1754-1833) - Beloved mystic and spiritual father",
+                        "Patriarch Tikhon (1865-1925) - First patriarch after restoration, New Martyr",
+                        "Father Alexander Men (1935-1990) - Influential priest, theologian, and missionary",
+                        "Saint John of Kronstadt (1829-1908) - Renowned pastor and miracle worker"
+                    ],
+                    impact: "Largest Orthodox church with over 100 million members, primarily in Russia, Ukraine, Belarus, and Moldova. Significant diaspora communities worldwide. Major influence on Russian culture, art, and national identity. Operates thousands of churches, monasteries, and educational institutions. Active in social services and international Orthodox cooperation. Growing influence in post-Soviet religious revival and Russian foreign policy.",
+                    timeline: [
+                        { date: "988", event: "Baptism of Rus' under Prince Vladimir I" },
+                        { date: "1448", event: "Russian church declares autocephaly from Constantinople" },
+                        { date: "1589", event: "Moscow Patriarchate established" },
+                        { date: "1666", event: "Old Believer Schism over liturgical reforms" },
+                        { date: "1721", event: "Peter the Great abolishes patriarchate, creates Holy Synod" },
+                        { date: "1917", event: "Patriarchate restored, Soviet persecution begins" },
+                        { date: "1988", event: "Millennium of Christianity in Russia celebrated" },
+                        { date: "1991", event: "Religious freedom restored after Soviet collapse" }
+                    ],
+                    readings: [
+                        "The Orthodox Church by Timothy Ware",
+                        "The Way of a Pilgrim (Russian spiritual classic)",
+                        "My Life in Christ by Saint John of Kronstadt",
+                        "The Mystical Theology of the Eastern Church by Vladimir Lossky"
+                    ]
+                },
+                {
+                    id: "greek-orthodox",
+                    name: "Greek Orthodox Church",
+                    icon: "GO",
+                    founded: "1st century AD, Greece",
+                    founder: "Apostle Paul and early missionaries",
+                    tradition: "Eastern Orthodox",
+                    foundingHistory: "Greek Orthodoxy traces its origins to Saint Paul's missionary journeys to Greece in the 1st century AD, establishing churches in Corinth, Thessalonica, and Philippi. The tradition developed through the Byzantine Empire, with Constantinople serving as the center of Eastern Christianity. After the Ottoman conquest (1453), the Greek church survived under Turkish rule, maintaining its identity through the Ecumenical Patriarchate. Greek independence in 1821 led to the establishment of the Church of Greece as an autocephalous body in 1850, while maintaining communion with Constantinople.",
+                    theology: [
+                        "Theosis (deification) - becoming like God through divine grace",
+                        "Seven sacraments as mysteries of divine grace",
+                        "Iconographic tradition - icons as windows to the divine",
+                        "Conciliar authority - no single earthly head of the church",
+                        "Apostolic succession through unbroken episcopal lineage",
+                        "Scripture and Sacred Tradition as twin sources of revelation",
+                        "Trinity without filioque clause",
+                        "Essence-energies distinction in understanding God",
+                        "Liturgical worship as participation in heavenly worship"
+                    ],
+                    controversies: [
+                        "Great Schism (1054) - Permanent split with Roman Catholicism",
+                        "Ottoman period challenges - Survival under Islamic rule for 400 years",
+                        "Autocephaly disputes - Tensions between Church of Greece and Ecumenical Patriarchate",
+                        "Calendar controversy - Some churches use Julian, others Gregorian calendar",
+                        "Ecumenical movement participation - Conservative resistance to interfaith dialogue",
+                        "Diaspora jurisdiction conflicts - Overlapping authority in immigrant communities",
+                        "Mount Athos autonomy - Tensions over monastic republic's independence"
+                    ],
+                    figures: [
+                        "Ecumenical Patriarch Bartholomew I (1991-present) - 'First among equals' of Orthodox bishops",
+                        "Saint John Chrysostom (349-407) - 'Golden-mouthed' preacher and liturgist",
+                        "Saint Basil the Great (330-379) - Cappadocian Father and monastic legislator",
+                        "Saint Gregory of Nazianzus (329-390) - 'The Theologian,' defender of Trinity",
+                        "Archbishop Makarios III (1913-1977) - First President of Cyprus, church leader",
+                        "Saint Nectarios of Aegina (1846-1920) - Modern saint and miracle worker"
+                    ],
+                    impact: "Approximately 10 million members worldwide, concentrated in Greece, Cyprus, and diaspora communities. Significant cultural influence on Greek national identity and heritage. Maintains ancient liturgical traditions and patristic theology. Active in ecumenical dialogue and environmental advocacy. Strong presence in North America, Australia, and Western Europe through immigration. Preserves Greek language and culture in diaspora communities.",
+                    timeline: [
+                        { date: "50 AD", event: "Saint Paul establishes churches in Greece" },
+                        { date: "330", event: "Constantinople becomes 'New Rome'" },
+                        { date: "1054", event: "Great Schism with Roman Catholic Church" },
+                        { date: "1453", event: "Ottoman conquest of Constantinople" },
+                        { date: "1821", event: "Greek War of Independence begins" },
+                        { date: "1850", event: "Church of Greece granted autocephaly" },
+                        { date: "1923", event: "Population exchange with Turkey affects church" },
+                        { date: "1965", event: "Mutual excommunications with Rome lifted" }
+                    ],
+                    readings: [
+                        "The Orthodox Church by Timothy Ware",
+                        "The Philokalia (collection of Orthodox spiritual texts)",
+                        "On the Divine Liturgy by Saint John Chrysostom",
+                        "The Mystical Theology of the Eastern Church by Vladimir Lossky"
+                    ]
+                }
+            ],
+            "Oriental Orthodox": [
+                {
+                    id: "armenian-apostolic",
+                    name: "Armenian Apostolic Church",
+                    icon: "AA",
+                    founded: "301 AD, Armenia",
+                    founder: "Saint Gregory the Illuminator",
+                    tradition: "Oriental Orthodox",
+                    foundingHistory: "The Armenian Apostolic Church claims to be the world's first officially Christian nation, established in 301 AD when King Tiridates III was converted by Saint Gregory the Illuminator. According to tradition, the church was founded by the apostles Bartholomew and Thaddeus in the 1st century. The church developed its distinct identity after rejecting the Council of Chalcedon (451 AD), leading to separation from both Eastern Orthodox and Roman Catholic churches. Despite centuries of persecution under various empires, the church preserved Armenian culture and identity, surviving the Armenian Genocide (1915-1923).",
+                    theology: [
+                        "Miaphysite Christology - Christ has one united divine-human nature",
+                        "Seven sacraments: Baptism, Confirmation, Eucharist, Penance, Orders, Marriage, Unction",
+                        "Apostolic succession through unbroken episcopal lineage",
+                        "Scripture and Sacred Tradition as sources of divine revelation",
+                        "Veneration of saints and relics as intercessors",
+                        "Liturgical worship in classical Armenian language",
+                        "Clerical celibacy for bishops, married priests allowed",
+                        "Rejection of papal supremacy and filioque clause",
+                        "Strong emphasis on martyrdom and suffering"
+                    ],
+                    controversies: [
+                        "Council of Chalcedon rejection (451) - Split from Eastern Orthodox and Catholic churches",
+                        "Armenian Genocide (1915-1923) - Systematic extermination by Ottoman Empire",
+                        "Soviet persecution (1920s-1980s) - Suppression of religious life in Soviet Armenia",
+                        "Diaspora divisions - Tensions between different Armenian patriarchates",
+                        "Ecumenical relations - Debates over reunion with other Orthodox churches",
+                        "Political involvement - Church's role in Armenian nationalism and independence",
+                        "Calendar disputes - Use of Julian vs. Gregorian calendar in different regions"
+                    ],
+                    figures: [
+                        "Catholicos Karekin II (1999-present) - Supreme Patriarch and Catholicos of All Armenians",
+                        "Saint Gregory the Illuminator (257-331) - Patron saint and founder of Armenian Christianity",
+                        "Saint Mesrop Mashtots (362-440) - Creator of Armenian alphabet and translator",
+                        "Catholicos Vazgen I (1955-1994) - Leader during Soviet period and independence",
+                        "Archbishop Torkom Manoogian (1919-2012) - Patriarch of Jerusalem, ecumenical leader",
+                        "Saint Nerses the Great (335-373) - Catholicos and church reformer"
+                    ],
+                    impact: "Approximately 9 million members worldwide, with largest communities in Armenia (2.9 million), diaspora communities in Middle East, Europe, and Americas. Preserved Armenian language, culture, and identity through centuries of persecution. Operates schools, hospitals, and cultural institutions globally. Active in genocide recognition efforts and human rights advocacy. Maintains ancient liturgical traditions and manuscript collections. Strong influence on Armenian national consciousness and diaspora unity.",
+                    timeline: [
+                        { date: "301", event: "Armenia becomes first officially Christian nation" },
+                        { date: "405", event: "Armenian alphabet created by Saint Mesrop Mashtots" },
+                        { date: "451", event: "Rejection of Council of Chalcedon" },
+                        { date: "506", event: "Synod of Dvin affirms Miaphysite theology" },
+                        { date: "1441", event: "Catholicate of Etchmiadzin restored" },
+                        { date: "1915-23", event: "Armenian Genocide decimates church and people" },
+                        { date: "1991", event: "Armenian independence restores church freedom" },
+                        { date: "2001", event: "1700th anniversary of Christianity in Armenia" }
+                    ],
+                    readings: [
+                        "History of the Armenians by Moses of Chorene",
+                        "The Armenian Church by Ormanian",
+                        "The Spiritual Treasure by Saint Nerses Shnorhali",
+                        "Armenian Christianity Today by various authors"
+                    ]
+                },
+                {
+                    id: "coptic-orthodox",
+                    name: "Coptic Orthodox Church",
+                    icon: "CO",
+                    founded: "42 AD, Alexandria",
+                    founder: "Saint Mark the Evangelist",
+                    tradition: "Oriental Orthodox",
+                    foundingHistory: "The Coptic Orthodox Church traces its origins to Saint Mark the Evangelist, who established the church in Alexandria around 42 AD. The church became a major center of early Christian theology and monasticism, producing influential theologians like Origen and Saint Athanasius. The church separated from the Eastern Orthodox and Roman Catholic churches after rejecting the Council of Chalcedon (451 AD), maintaining its Miaphysite theology. Under Islamic rule from 641 AD, Copts became a minority but preserved their faith and culture. The church experienced revival in the 20th century under Pope Shenouda III.",
+                    theology: [
+                        "Miaphysite Christology - Christ has one united divine-human nature",
+                        "Seven sacraments as channels of divine grace",
+                        "Apostolic succession from Saint Mark through unbroken episcopal lineage",
+                        "Scripture and Sacred Tradition interpreted by church fathers",
+                        "Strong monastic tradition as highest Christian calling",
+                        "Liturgical worship in Coptic language (ancient Egyptian)",
+                        "Veneration of saints, especially martyrs and desert fathers",
+                        "Clerical celibacy for bishops, married priests allowed",
+                        "Emphasis on fasting and ascetic practices"
+                    ],
+                    controversies: [
+                        "Council of Chalcedon rejection (451) - Permanent split from Eastern Orthodox and Catholic churches",
+                        "Islamic conquest (641) - Transition from majority to minority status in Egypt",
+                        "Persecution under various Islamic rulers - Periods of oppression and discrimination",
+                        "Modern sectarian tensions - Conflicts with Muslim majority in contemporary Egypt",
+                        "Diaspora challenges - Maintaining identity in Western countries",
+                        "Ecumenical relations - Debates over reunion with other Orthodox churches",
+                        "Political involvement - Church's role in Coptic minority rights advocacy"
+                    ],
+                    figures: [
+                        "Pope Tawadros II (2012-present) - 118th Pope of Alexandria and Patriarch of All Africa",
+                        "Saint Mark the Evangelist (died 68 AD) - Founder and first Pope of Alexandria",
+                        "Saint Athanasius (296-373) - Defender of Nicene orthodoxy against Arianism",
+                        "Pope Shenouda III (1971-2012) - Reformer and advocate for Coptic rights",
+                        "Saint Anthony the Great (251-356) - Father of monasticism",
+                        "Saint Cyril of Alexandria (376-444) - Theologian and defender of orthodox Christology"
+                    ],
+                    impact: "Approximately 18 million members worldwide, with 15-20 million in Egypt (10-15% of population). Largest Christian community in the Middle East. Significant diaspora in North America, Australia, and Europe. Preserved ancient Coptic language and liturgical traditions. Operates extensive network of churches, monasteries, schools, and hospitals. Active in interfaith dialogue and persecution awareness. Strong influence on early Christian monasticism and theology.",
+                    timeline: [
+                        { date: "42 AD", event: "Saint Mark establishes church in Alexandria" },
+                        { date: "325", event: "Saint Athanasius defends orthodoxy at Nicaea" },
+                        { date: "451", event: "Rejection of Council of Chalcedon" },
+                        { date: "641", event: "Islamic conquest of Egypt" },
+                        { date: "1959", event: "Pope Cyril VI begins church renewal" },
+                        { date: "1971", event: "Pope Shenouda III elected, modernizes church" },
+                        { date: "2011", event: "Arab Spring brings new challenges and persecution" },
+                        { date: "2017", event: "Palm Sunday bombings target Coptic churches" }
+                    ],
+                    readings: [
+                        "The Coptic Orthodox Church by Otto Meinardus",
+                        "Life of Saint Anthony by Saint Athanasius",
+                        "The Sayings of the Desert Fathers",
+                        "Contemporary Coptic Christianity by various authors"
+                    ]
+                }
+            ],
+            "Anglican": [
+                {
+                    id: "church-of-england",
+                    name: "Church of England",
+                    icon: "CE",
+                    founded: "1534, England",
+                    founder: "King Henry VIII (break from Rome)",
+                    tradition: "Anglican",
+                    foundingHistory: "The Church of England was established in 1534 when King Henry VIII broke from papal authority through the Act of Supremacy, making himself Supreme Head of the Church of England. Initially motivated by Henry's desire to annul his marriage to Catherine of Aragon, the break became permanent under Archbishop Thomas Cranmer. The church developed its distinct identity through the Book of Common Prayer (1549) and the Thirty-Nine Articles (1563). After periods of Catholic restoration under Mary I and Puritan influence, the church established its via media (middle way) between Catholicism and Protestantism under Elizabeth I.",
+                    theology: [
+                        "Via media - Middle way between Catholic sacramentalism and Protestant scripture emphasis",
+                        "Episcopal polity - Governance through bishops in apostolic succession",
+                        "Book of Common Prayer liturgy - Standardized worship emphasizing beauty and dignity",
+                        "Three-legged stool - Scripture, tradition, and reason as sources of authority",
+                        "Thirty-Nine Articles as doctrinal foundation",
+                        "Two dominical sacraments - Baptism and Holy Communion",
+                        "Real presence in Eucharist - Christ spiritually present",
+                        "Comprehensive church - Broad theological spectrum from Anglo-Catholic to evangelical",
+                        "Established church - Official church of England with monarch as Supreme Governor"
+                    ],
+                    controversies: [
+                        "English Reformation (1534) - Break from Rome created religious and political upheaval",
+                        "Marian persecution (1553-1558) - Catholic restoration under Mary I led to Protestant martyrs",
+                        "Puritan conflicts (1600s) - Tensions over liturgy and church governance",
+                        "Oxford Movement (1833-1845) - Anglo-Catholic revival caused evangelical opposition",
+                        "Women's ordination (1992) - First women priests ordained despite traditionalist opposition",
+                        "Same-sex relationships - Ongoing debates over LGBTQ+ inclusion and marriage",
+                        "Declining attendance - Secularization challenges traditional role in English society"
+                    ],
+                    figures: [
+                        "Justin Welby (2013-present) - 105th Archbishop of Canterbury",
+                        "Thomas Cranmer (1489-1556) - Architect of English Reformation and Book of Common Prayer",
+                        "Richard Hooker (1554-1600) - Theologian who articulated Anglican via media",
+                        "John Wesley (1703-1791) - Anglican priest whose revival movement became Methodism",
+                        "William Temple (1881-1944) - Archbishop, social reformer, and ecumenical leader",
+                        "Rowan Williams (2002-2012) - Former Archbishop, theologian, and poet"
+                    ],
+                    impact: "Mother church of 85-million-member Anglican Communion worldwide. Approximately 26 million baptized members in England, with 1 million regular attendees. Established church with 16,000 parishes and significant cultural influence. Operates extensive educational system including Church of England schools. Major landowner and cultural institution in England. Declining membership but maintains ceremonial and social significance. Leader in interfaith dialogue and social justice advocacy.",
+                    timeline: [
+                        { date: "1534", event: "Act of Supremacy establishes Church of England" },
+                        { date: "1549", event: "First Book of Common Prayer published" },
+                        { date: "1563", event: "Thirty-Nine Articles established" },
+                        { date: "1662", event: "Final Book of Common Prayer revision" },
+                        { date: "1833", event: "Oxford Movement begins Anglo-Catholic revival" },
+                        { date: "1992", event: "First women priests ordained" },
+                        { date: "2014", event: "First women bishops consecrated" },
+                        { date: "2020", event: "COVID-19 pandemic accelerates digital transformation" }
+                    ],
+                    readings: [
+                        "Book of Common Prayer",
+                        "Thirty-Nine Articles of Religion",
+                        "Laws of Ecclesiastical Polity by Richard Hooker",
+                        "Mere Christianity by C.S. Lewis"
+                    ]
+                },
+                {
+                    id: "episcopal-usa",
+                    name: "Episcopal Church (USA)",
+                    icon: "EC",
+                    founded: "1789, United States",
+                    founder: "Samuel Seabury and American Anglican clergy",
+                    tradition: "Anglican",
+                    foundingHistory: "The Episcopal Church emerged from the Church of England's colonial presence in America, beginning with Jamestown (1607). After the American Revolution, the church faced a crisis as clergy had sworn allegiance to the British crown. Samuel Seabury became the first American bishop in 1784, consecrated by Scottish Episcopal bishops. The church organized independently in 1789, adopting its own Book of Common Prayer and constitution while maintaining Anglican traditions. The Episcopal Church developed as a distinctly American expression of Anglicanism, emphasizing democratic governance, social justice, and theological breadth.",
+                    theology: [
+                        "Via media - Balance between Catholic sacramentalism and Protestant scripture emphasis",
+                        "Episcopal polity - Democratic governance through bishops in apostolic succession",
+                        "Book of Common Prayer liturgy - Adapted for American context",
+                        "Scripture, tradition, and reason as sources of authority",
+                        "Incarnational theology - God's presence in creation and human experience",
+                        "Seven sacraments recognized, two dominical sacraments emphasized",
+                        "Real presence in Eucharist - Christ spiritually present",
+                        "Comprehensive church - Broad theological spectrum",
+                        "Progressive social positions - Ordination of women and LGBTQ+ individuals"
+                    ],
+                    controversies: [
+                        "American Revolution loyalty crisis - Clergy's oath to British crown created post-war challenges",
+                        "Civil War divisions - Northern and Southern dioceses split, later reunited",
+                        "Oxford Movement influence (1840s-50s) - Anglo-Catholic revival caused Protestant reactions",
+                        "Women's ordination (1970s) - 'Philadelphia Eleven' irregular ordinations led to official approval",
+                        "Gene Robinson consecration (2003) - First openly gay bishop caused Anglican Communion crisis",
+                        "Same-sex marriage authorization (2015) - Progressive position led to conservative departures",
+                        "Declining membership - Loss of over 1 million members since 2000"
+                    ],
+                    figures: [
+                        "Michael Curry (2015-present) - First African American Presiding Bishop",
+                        "Samuel Seabury (1729-1796) - First American Episcopal bishop",
+                        "William White (1748-1836) - First Presiding Bishop, architect of Episcopal governance",
+                        "Phillips Brooks (1835-1893) - Influential preacher, wrote 'O Little Town of Bethlehem'",
+                        "Pauli Murray (1910-1985) - Civil rights lawyer, first African American woman priest",
+                        "Barbara Harris (1930-2020) - First woman bishop in Anglican Communion"
+                    ],
+                    impact: "Approximately 1.6 million members in the US, historically influential beyond numbers. Strong presence in elite American society, politics, and culture. Operates extensive network of schools, colleges, and hospitals. Leader in progressive Christian positions on social issues. Significant role in civil rights movement and LGBTQ+ advocacy. Part of 85-million-member Anglican Communion, though relationships strained. Active in interfaith dialogue and social justice work.",
+                    timeline: [
+                        { date: "1607", event: "First Anglican service in Jamestown, Virginia" },
+                        { date: "1784", event: "Samuel Seabury consecrated as first American bishop" },
+                        { date: "1789", event: "Episcopal Church organized with constitution and Prayer Book" },
+                        { date: "1976", event: "General Convention approves women's ordination" },
+                        { date: "1989", event: "Barbara Harris becomes first woman bishop" },
+                        { date: "2003", event: "Gene Robinson consecrated as first openly gay bishop" },
+                        { date: "2015", event: "General Convention authorizes same-sex marriage rites" },
+                        { date: "2015", event: "Michael Curry elected first African American Presiding Bishop" }
+                    ],
+                    readings: [
+                        "Book of Common Prayer (Episcopal Church)",
+                        "The Anglican Way by Paul Zahl",
+                        "Mere Christianity by C.S. Lewis",
+                        "The Heart of Christianity by Marcus Borg"
+                    ]
+                }
+            ],
+            "Lutheran": [
+                {
+                    id: "elca",
+                    name: "Evangelical Lutheran Church in America",
+                    icon: "EL",
+                    founded: "1988 (merger)",
+                    founder: "Merger of three Lutheran bodies",
+                    tradition: "Lutheran",
+                    foundingHistory: "The Evangelical Lutheran Church in America (ELCA) formed in 1988 through the merger of three Lutheran denominations: the Lutheran Church in America (LCA), the American Lutheran Church (ALC), and the Association of Evangelical Lutheran Churches (AELC). This merger represented the culmination of decades of Lutheran unity efforts in America, bringing together churches with German, Scandinavian, and other European Lutheran heritage. The ELCA became the largest Lutheran body in North America, embracing a more progressive theological and social stance compared to conservative Lutheran bodies.",
+                    theology: [
+                        "Justification by grace through faith alone - Core Lutheran doctrine",
+                        "Scripture as authoritative but interpreted through historical-critical methods",
+                        "Two sacraments: Baptism and Holy Communion with real presence",
+                        "Priesthood of all believers - All Christians called to ministry",
+                        "Lutheran confessions as normative but not infallible",
+                        "Social gospel emphasis - Faith active in love and justice",
+                        "Inclusive theology - Ordination of women and LGBTQ+ individuals",
+                        "Ecumenical commitment - Active in interfaith dialogue",
+                        "Creation care - Environmental stewardship as Christian responsibility"
+                    ],
+                    controversies: [
+                        "Formation tensions (1980s) - Conservative opposition over theological liberalism",
+                        "Biblical interpretation debates - Historical-critical methods vs. inerrancy",
+                        "Women's ordination implementation - Gradual acceptance from 1970",
+                        "LGBTQ+ inclusion (2009) - Controversial decision to ordain partnered gay clergy",
+                        "Sexuality study process - Decade-long process leading to progressive positions",
+                        "Membership decline - Loss of over 1.5 million members since formation",
+                        "Relationship with global Lutheranism - Tensions with conservative churches"
+                    ],
+                    figures: [
+                        "Elizabeth Eaton (2013-present) - First woman presiding bishop",
+                        "Herbert Chilstrom (1987-1995) - First ELCA presiding bishop",
+                        "Mark Hanson (2001-2013) - Third presiding bishop, social justice advocate",
+                        "Krister Stendahl (1921-2008) - Harvard theologian, interfaith pioneer",
+                        "Joseph Sittler (1904-1987) - Influential theologian, environmental advocate",
+                        "Barbara Lundblad (1947-present) - Preacher, seminary professor, feminist theologian"
+                    ],
+                    impact: "Largest Lutheran denomination in North America with 3.14 million members. Operates extensive social service network and 26 colleges/universities. Active in global humanitarian work through Lutheran World Relief. Strong ecumenical relationships with Episcopal Church, Presbyterian Church (USA), and others. Significant decline in membership but maintains progressive voice. Leader in environmental advocacy and social justice issues. Full communion partnerships with multiple denominations.",
+                    timeline: [
+                        { date: "1970", event: "Lutheran Church in America begins ordaining women" },
+                        { date: "1987", event: "Merger approved by all three church bodies" },
+                        { date: "1988", event: "ELCA officially formed with 5.2 million members" },
+                        { date: "1999", event: "Joint Declaration on Justification with Catholic Church" },
+                        { date: "2009", event: "Churchwide Assembly approves LGBTQ+ clergy ordination" },
+                        { date: "2013", event: "Elizabeth Eaton elected first woman presiding bishop" },
+                        { date: "2016", event: "Declaration on the Way toward Lutheran-Catholic Unity" },
+                        { date: "2020", event: "COVID-19 pandemic accelerates digital ministry" }
+                    ],
+                    readings: [
+                        "Evangelical Lutheran Worship (ELCA hymnal)",
+                        "The Augsburg Confession",
+                        "Lutheran Book of Worship",
+                        "Called to Common Mission (ELCA-Episcopal agreement)"
+                    ]
+                },
+                {
+                    id: "lcms",
+                    name: "Lutheran Church–Missouri Synod",
+                    icon: "LC",
+                    founded: "1847, Missouri",
+                    founder: "C.F.W. Walther and Saxon immigrants",
+                    tradition: "Lutheran",
+                    foundingHistory: "The Lutheran Church–Missouri Synod (LCMS) was founded in 1847 by C.F.W. Walther and Saxon Lutheran immigrants who came to Missouri seeking religious freedom. The synod was established to maintain confessional Lutheran orthodoxy and resist theological liberalism. Under Walther's leadership, the LCMS developed a strong emphasis on biblical inerrancy, Lutheran confessions, and congregational autonomy within synodical fellowship. The church grew through German immigration and later expanded through missions and church planting, becoming the second-largest Lutheran body in America.",
+                    theology: [
+                        "Biblical inerrancy and infallibility in original manuscripts",
+                        "Lutheran Confessions as correct exposition of Scripture",
+                        "Justification by grace through faith alone",
+                        "Two sacraments: Baptism and Lord's Supper with real presence",
+                        "Closed communion - only LCMS members may receive communion",
+                        "Congregational autonomy within synodical fellowship",
+                        "Male headship - only men may be pastors",
+                        "Premillennial eschatology generally accepted",
+                        "Separation from false teaching and practice"
+                    ],
+                    controversies: [
+                        "Predestination controversy (1880s) - Debates with other Lutheran synods",
+                        "Modernist battles (early 1900s) - Opposition to higher biblical criticism",
+                        "Seminex controversy (1974) - Faculty walkout at Concordia Seminary over biblical interpretation",
+                        "Fellowship disputes - Strict position on church fellowship and communion",
+                        "Women's roles debates - Traditional complementarian positions maintained",
+                        "Contemporary worship tensions - Debates over traditional vs. modern worship styles",
+                        "Ecumenical relations - Limited participation in broader Christian cooperation"
+                    ],
+                    figures: [
+                        "Matthew Harrison (2010-present) - Current synod president",
+                        "C.F.W. Walther (1811-1887) - Founding father and first president",
+                        "Franz Pieper (1852-1931) - Systematic theologian and seminary president",
+                        "J.A.O. Preus (1920-1994) - Conservative leader during Seminex controversy",
+                        "Walter A. Maier (1893-1950) - 'Lutheran Hour' radio preacher",
+                        "Kurt Marquart (1934-2006) - Confessional theologian and author"
+                    ],
+                    impact: "Second-largest Lutheran denomination in America with 1.9 million members. Operates extensive educational system including Concordia University System. Strong emphasis on theological education and pastoral training. Active in international missions and disaster relief. Maintains conservative voice in American Lutheranism. Significant influence through 'Lutheran Hour' radio ministry and publishing. Growing Hispanic and urban ministries while maintaining traditional theology.",
+                    timeline: [
+                        { date: "1839", event: "Saxon immigrants arrive in Missouri" },
+                        { date: "1847", event: "Missouri Synod officially organized" },
+                        { date: "1872", event: "Synodical Conference formed with other Lutheran bodies" },
+                        { date: "1950", event: "Lutheran Hour reaches global audience" },
+                        { date: "1974", event: "Seminex controversy splits seminary faculty" },
+                        { date: "1988", event: "Remains separate from ELCA merger" },
+                        { date: "2010", event: "Matthew Harrison elected president" },
+                        { date: "2017", event: "500th anniversary of Reformation celebrated" }
+                    ],
+                    readings: [
+                        "Lutheran Service Book (LCMS hymnal)",
+                        "Augsburg Confession",
+                        "Christian Dogmatics by Franz Pieper",
+                        "The Proper Distinction Between Law and Gospel by C.F.W. Walther"
+                    ]
+                }
+            ],
+            "Reformed": [
+                {
+                    id: "pcusa",
+                    name: "Presbyterian Church (USA)",
+                    icon: "PC",
+                    founded: "1983 (reunion), roots to 1706",
+                    founder: "American Presbyterian reunion",
+                    tradition: "Reformed",
+                    foundingHistory: "The Presbyterian Church (USA) formed in 1983 through the reunion of the Presbyterian Church in the United States (Southern) and the United Presbyterian Church in the United States of America (Northern), healing a Civil War-era split. American Presbyterianism began in 1706 with the first presbytery in Philadelphia, rooted in Scottish Reformation traditions. The church played crucial roles in American education and democratic ideals. Major splits occurred over slavery, theological liberalism, and biblical interpretation, with various Presbyterian denominations emerging from these divisions.",
+                    theology: [
+                        "Reformed theology based on John Calvin's teachings",
+                        "Westminster Confession as doctrinal standard, interpreted broadly",
+                        "Covenant theology - God's relationship through biblical covenants",
+                        "Presbyterian polity - Representative government through elected bodies",
+                        "Infant baptism as sign of covenant inclusion",
+                        "Real spiritual presence in communion",
+                        "Scripture as authoritative, interpreted through reason and experience",
+                        "Social justice as expression of Christian faith",
+                        "Inclusive theology - Ordination of women and LGBTQ+ individuals"
+                    ],
+                    controversies: [
+                        "Civil War split (1861-1983) - Northern and Southern churches separated over slavery",
+                        "Fundamentalist-Modernist controversy (1920s-30s) - Led to conservative departures",
+                        "Auburn Affirmation (1924) - Liberal response to fundamentalist declarations",
+                        "Confession of 1967 - Emphasized social justice, caused conservative opposition",
+                        "LGBTQ+ ordination debates (1970s-present) - Progressive positions led to splits",
+                        "Divestment controversies - BDS movement support created tensions",
+                        "Declining membership - Loss of over 2 million members since 1983"
+                    ],
+                    figures: [
+                        "J. Herbert Nelson (2016-present) - Stated Clerk, first African American in position",
+                        "John Witherspoon (1723-1794) - Princeton president, Declaration of Independence signer",
+                        "Charles Hodge (1797-1878) - Princeton theologian, defender of Reformed orthodoxy",
+                        "Eugene Carson Blake (1906-1985) - Stated Clerk, civil rights leader",
+                        "Katie Geneva Cannon (1950-2018) - First African American woman ordained, womanist theologian",
+                        "William Sloane Coffin Jr. (1924-2006) - Civil rights and anti-war activist"
+                    ],
+                    impact: "Largest Presbyterian denomination in US with 1.2 million members. Strong educational legacy with 60+ colleges and seminaries. Significant role in civil rights movement and social justice advocacy. Active in ecumenical movement and interfaith dialogue. Major decline in membership due to theological liberalization. Influential in progressive Christian theology and LGBTQ+ inclusion. Maintains global partnerships and mission work.",
+                    timeline: [
+                        { date: "1706", event: "First American presbytery formed in Philadelphia" },
+                        { date: "1837", event: "Old School/New School split over theology and slavery" },
+                        { date: "1861", event: "Civil War creates North-South denominational division" },
+                        { date: "1967", event: "Confession of 1967 adopted emphasizing social justice" },
+                        { date: "1983", event: "Northern and Southern churches reunite as PC(USA)" },
+                        { date: "2011", event: "Ordination standards changed to allow LGBTQ+ clergy" },
+                        { date: "2014", event: "General Assembly approves same-sex marriage" },
+                        { date: "2016", event: "J. Herbert Nelson elected first African American Stated Clerk" }
+                    ],
+                    readings: [
+                        "Book of Confessions (PC(USA))",
+                        "Westminster Confession of Faith",
+                        "Institutes of the Christian Religion by John Calvin",
+                        "A Brief Statement of Faith (PC(USA))"
+                    ]
+                }
+            ],
+            "Baptist": [
+                {
+                    id: "southern-baptist",
+                    name: "Southern Baptist Convention",
+                    icon: "SB",
+                    founded: "1845, Augusta, Georgia",
+                    founder: "Southern Baptist churches over slavery issue",
+                    tradition: "Baptist",
+                    foundingHistory: "The Southern Baptist Convention (SBC) was formed in 1845 in Augusta, Georgia, when Southern Baptist churches split from the Triennial Convention over the slavery issue. The split occurred when the Home Mission Society refused to appoint a slaveholder as a missionary. The SBC was founded to support missions while maintaining the right to own slaves. After the Civil War, the convention grew rapidly through evangelism and church planting, becoming America's largest Protestant denomination. The SBC underwent significant theological and cultural changes in the late 20th century through the Conservative Resurgence.",
+                    theology: [
+                        "Biblical inerrancy and infallibility in original manuscripts",
+                        "Believer's baptism by immersion as symbol of faith",
+                        "Congregational church governance - each church autonomous",
+                        "Soul competency - individual ability to relate directly to God",
+                        "Salvation by grace through faith alone",
+                        "Eternal security of believers (once saved, always saved)",
+                        "Complementarian view of gender roles",
+                        "Premillennial Second Coming of Christ",
+                        "Great Commission emphasis on evangelism and missions"
+                    ],
+                    controversies: [
+                        "Slavery and formation (1845) - Founded to defend slaveholding missionaries",
+                        "Civil rights era tensions - Slow response to racial integration",
+                        "Conservative Resurgence (1979-2000) - Theological battle over biblical inerrancy",
+                        "Women's ordination debates - Traditional complementarian positions maintained",
+                        "Racial reconciliation efforts - Addressing historical racism and promoting diversity",
+                        "Political involvement - Close association with conservative Republican politics",
+                        "Sexual abuse crisis (2010s-present) - Institutional failures in handling abuse cases"
+                    ],
+                    figures: [
+                        "Bart Barber (2022-present) - Current SBC president",
+                        "W.A. Criswell (1909-2002) - Influential pastor and Conservative Resurgence leader",
+                        "Adrian Rogers (1931-2005) - Pastor, Conservative Resurgence architect",
+                        "Billy Graham (1918-2018) - World-famous evangelist and SBC minister",
+                        "Paige Patterson (1942-present) - Seminary president, Conservative Resurgence leader",
+                        "Russell Moore (1971-present) - Former ERLC president, public theologian"
+                    ],
+                    impact: "Largest Protestant denomination in America with 13.7 million members in 47,000 churches. Operates extensive missions program through International and North American Mission Boards. Strong emphasis on evangelism and church planting. Significant political influence through conservative activism. Operates numerous colleges, universities, and seminaries. Major publisher of Christian literature and resources. Declining membership but remains influential in American evangelicalism.",
+                    timeline: [
+                        { date: "1845", event: "Southern Baptist Convention formed over slavery issue" },
+                        { date: "1925", event: "Cooperative Program established for unified missions funding" },
+                        { date: "1963", event: "Baptist Faith and Message revised" },
+                        { date: "1979", event: "Conservative Resurgence begins with Adrian Rogers' election" },
+                        { date: "1995", event: "Resolution on racial reconciliation passed" },
+                        { date: "2000", event: "Baptist Faith and Message revised with complementarian language" },
+                        { date: "2019", event: "Sexual abuse crisis leads to major reforms" },
+                        { date: "2021", event: "Critical race theory controversy divides convention" }
+                    ],
+                    readings: [
+                        "Baptist Faith and Message 2000",
+                        "The Baptist Way by R. Stanton Norman",
+                        "Baptist Theology by James Leo Garrett Jr.",
+                        "Southern Baptist Theological Seminary founding documents"
+                    ]
+                },
+                {
+                    id: "american-baptist",
+                    name: "American Baptist Churches USA",
+                    icon: "AB",
+                    founded: "1907 (as Northern Baptist Convention)",
+                    founder: "Northern Baptist churches",
+                    tradition: "Baptist",
+                    foundingHistory: "American Baptist Churches USA traces its roots to the first Baptist church in America (1638) but organized nationally as the Northern Baptist Convention in 1907, following the 1845 split with Southern Baptists over slavery. The denomination emerged from 19th-century Baptist missionary societies and educational institutions. Unlike Southern Baptists, Northern Baptists embraced the Social Gospel movement, higher biblical criticism, and progressive social positions. The church changed names to American Baptist Convention (1950) and American Baptist Churches USA (1972).",
+                    theology: [
+                        "Believer's baptism by immersion as symbol of faith commitment",
+                        "Congregational autonomy - each local church governs itself",
+                        "Soul liberty - individual freedom of conscience in faith matters",
+                        "Priesthood of all believers - direct access to God",
+                        "Biblical authority interpreted through reason and community discernment",
+                        "Social gospel emphasis - faith requires social action",
+                        "Inclusive fellowship - ordination of women and diverse theological views",
+                        "Ecumenical cooperation - active in interfaith work",
+                        "Peace and reconciliation - commitment to religious liberty"
+                    ],
+                    controversies: [
+                        "Fundamentalist-Modernist controversy (1920s-30s) - Conservatives left over liberalism",
+                        "Conservative Baptist split (1947) - Fundamentalists formed separate denomination",
+                        "Civil rights involvement - Progressive stance caused some departures",
+                        "Women's ordination debates - Gradual acceptance from 1960s",
+                        "LGBTQ+ inclusion tensions - Denominational acceptance vs. congregational autonomy",
+                        "Declining membership - Loss of members to conservative and secular alternatives",
+                        "Theological diversity challenges - Balancing unity with congregational freedom"
+                    ],
+                    figures: [
+                        "Lee Spitzer (2017-present) - Current General Secretary",
+                        "Walter Rauschenbusch (1861-1918) - Social Gospel theologian",
+                        "Harry Emerson Fosdick (1878-1969) - Liberal preacher, modernist leader",
+                        "Martin Luther King Sr. (1899-1984) - Civil rights leader, Baptist pastor",
+                        "Joan Brown Campbell (1931-present) - First woman general secretary",
+                        "Tony Campolo (1935-present) - Progressive evangelical, social activist"
+                    ],
+                    impact: "Approximately 1.1 million members in 5,000 congregations. Founded numerous colleges including University of Chicago and Brown University. Strong tradition of social justice advocacy, particularly in civil rights. Active in refugee resettlement and disaster relief. Declining membership but maintains progressive voice. Significant ethnic diversity with strong African American, Hispanic, and Asian American participation. Leader in interfaith dialogue and peace advocacy.",
+                    timeline: [
+                        { date: "1638", event: "First Baptist church in America founded by Roger Williams" },
+                        { date: "1845", event: "Split with Southern Baptists over slavery" },
+                        { date: "1907", event: "Northern Baptist Convention organized" },
+                        { date: "1950", event: "Renamed American Baptist Convention" },
+                        { date: "1972", event: "Becomes American Baptist Churches USA" },
+                        { date: "1992", event: "Adopts policy welcoming all people regardless of sexual orientation" },
+                        { date: "2005", event: "Reaffirms commitment to LGBTQ+ inclusion" },
+                        { date: "2017", event: "Lee Spitzer becomes General Secretary" }
+                    ],
+                    readings: [
+                        "American Baptist Policy Statements",
+                        "Christianity and the Social Crisis by Walter Rauschenbusch",
+                        "The Modern Use of the Bible by Harry Emerson Fosdick",
+                        "We Are American Baptists by ABC-USA"
+                    ]
+                }
+            ],
+            "Methodist": [
+                {
+                    id: "united-methodist",
+                    name: "United Methodist Church",
+                    icon: "UM",
+                    founded: "1968 (merger), roots to 1738",
+                    founder: "John Wesley (Methodist roots)",
+                    tradition: "Methodist",
+                    foundingHistory: "The United Methodist Church formed in 1968 through the merger of the Methodist Church and the Evangelical United Brethren Church, but its roots trace to John Wesley's Anglican renewal movement in 18th-century England. Wesley experienced a spiritual awakening at Aldersgate Street in 1738, leading him to emphasize personal holiness and social action. Methodism came to America through Francis Asbury and other missionaries, becoming the largest Protestant denomination by 1850. The church split over slavery in 1844 but reunited in 1939.",
+                    theology: [
+                        "Prevenient grace - God's grace available to all before they respond",
+                        "Justification by grace through faith - salvation as God's gift",
+                        "Sanctification and Christian perfection - growth in holiness",
+                        "Wesleyan Quadrilateral - Scripture, tradition, reason, and experience",
+                        "Social holiness - personal piety must lead to social action",
+                        "Infant baptism and adult confirmation",
+                        "Open communion - all people welcome at Lord's table",
+                        "Arminian theology - emphasis on free will vs. predestination",
+                        "Via media approach - middle way between orthodoxy and liberalism"
+                    ],
+                    controversies: [
+                        "Slavery and Civil War divisions (1844-1939) - Split into northern and southern branches",
+                        "Fundamentalist-Modernist controversy (1920s-30s) - Debates over biblical interpretation",
+                        "LGBTQ+ inclusion debates (1970s-present) - Ongoing conflicts over ordination and marriage",
+                        "Social gospel vs. personal salvation emphasis - Tensions between priorities",
+                        "Women's ordination journey - Gradual acceptance from 1956",
+                        "Declining membership - Loss of over 3 million members since 1968",
+                        "Global South vs. Western church tensions - Conservative vs. liberal positions"
+                    ],
+                    figures: [
+                        "Thomas Bickerton (2021-present) - Current Council of Bishops president",
+                        "John Wesley (1703-1791) - Anglican priest whose revival became Methodism",
+                        "Francis Asbury (1745-1816) - First American Methodist bishop",
+                        "Phoebe Palmer (1807-1874) - Holiness movement leader, women's rights advocate",
+                        "Georgia Harkness (1891-1974) - First woman theology professor in Methodist seminary",
+                        "Marjorie Matthews (1916-1986) - First woman elected bishop in major Christian denomination"
+                    ],
+                    impact: "World's largest Methodist body with 12 million members globally, including 6.3 million in US. Strong presence in Africa and Asia. Operates extensive healthcare and educational systems. Major social justice advocacy on civil rights, poverty, and environment. Significant decline in US membership but growth in Global South. Facing potential split over LGBTQ+ issues. Active in disaster relief and humanitarian work worldwide.",
+                    timeline: [
+                        { date: "1738", event: "John Wesley's Aldersgate experience launches Methodist revival" },
+                        { date: "1784", event: "Methodist Episcopal Church organized in America" },
+                        { date: "1844", event: "Church splits over slavery into northern and southern branches" },
+                        { date: "1939", event: "Methodist reunification creates The Methodist Church" },
+                        { date: "1968", event: "United Methodist Church formed through merger with EUB" },
+                        { date: "1980", event: "First woman bishop elected (Marjorie Matthews)" },
+                        { date: "2019", event: "Special General Conference affirms traditional marriage stance" },
+                        { date: "2020", event: "Protocol for separation proposed over LGBTQ+ issues" }
+                    ],
+                    readings: [
+                        "The Book of Discipline (UMC)",
+                        "John Wesley's Sermons",
+                        "A Plain Account of Christian Perfection by John Wesley",
+                        "The Scripture Way of Salvation by John Wesley"
+                    ]
+                }
+            ],
+            "Pentecostal": [
+                {
+                    id: "assemblies-of-god",
+                    name: "Assemblies of God",
+                    icon: "AG",
+                    founded: "1914, Hot Springs, Arkansas",
+                    founder: "Pentecostal ministers and churches",
+                    tradition: "Pentecostal",
+                    foundingHistory: "The Assemblies of God was founded in 1914 in Hot Springs, Arkansas, by Pentecostal ministers seeking to organize the rapidly growing Pentecostal movement that emerged from the Azusa Street Revival (1906-1915). The founding was prompted by the need for doctrinal unity, missionary coordination, and ministerial credentials. The organization was formed as a fellowship of autonomous churches rather than a hierarchical denomination. The AG became the world's largest organized Pentecostal denomination, emphasizing the baptism in the Holy Spirit with the initial evidence of speaking in tongues.",
+                    theology: [
+                        "Baptism in the Holy Spirit as distinct experience after salvation",
+                        "Initial evidence of Spirit baptism is speaking in tongues",
+                        "Divine healing through faith and prayer as part of atonement",
+                        "Gifts of the Spirit active today: prophecy, healing, miracles, tongues",
+                        "Premillennial Second Coming with rapture of the church",
+                        "Biblical inerrancy and authority in all matters",
+                        "Water baptism by immersion as public declaration",
+                        "Trinitarian doctrine - Father, Son, and Holy Spirit",
+                        "Holiness and sanctification as progressive work"
+                    ],
+                    controversies: [
+                        "Oneness controversy (1916) - Split over Trinity vs. Jesus Name baptism",
+                        "Finished Work vs. Holiness debate - Disagreement over sanctification",
+                        "Healing evangelism excesses (1940s-50) - Extreme claims damaged credibility",
+                        "Prosperity gospel influence (1970s-80s) - Word of Faith theology controversies",
+                        "Televangelism scandals (1980s) - High-profile moral failures",
+                        "Women's ordination debates - Traditional complementarian positions",
+                        "Charismatic practices criticism - Opposition from cessationist Christians"
+                    ],
+                    figures: [
+                        "Doug Clay (2017-present) - Current General Superintendent",
+                        "E.N. Bell (1866-1923) - First General Chairman of Assemblies of God",
+                        "Aimee Semple McPherson (1890-1944) - Evangelist, founded Foursquare Gospel",
+                        "Jimmy Swaggart (1935-present) - Televangelist, musician, controversial figure",
+                        "John Ashcroft (1942-present) - Former U.S. Attorney General, AG minister",
+                        "Joyce Meyer (1943-present) - Popular teacher and author"
+                    ],
+                    impact: "World's largest Pentecostal denomination with 69 million members globally. Strong presence in Latin America, Africa, and Asia through aggressive missions. Operates extensive educational system including universities and Bible colleges. Major influence on contemporary Christian worship music. Significant role in prosperity theology and televangelism. Active in disaster relief and humanitarian work. Growing influence in politics, especially in developing nations.",
+                    timeline: [
+                        { date: "1914", event: "Assemblies of God organized in Hot Springs, Arkansas" },
+                        { date: "1916", event: "Oneness controversy leads to major split" },
+                        { date: "1918", event: "Statement of Fundamental Truths adopted" },
+                        { date: "1959", event: "Revivaltime radio program begins" },
+                        { date: "1973", event: "Global University established for distance education" },
+                        { date: "1988", event: "Jimmy Swaggart scandal rocks denomination" },
+                        { date: "2000", event: "Decade of Harvest evangelism initiative" },
+                        { date: "2017", event: "Doug Clay elected General Superintendent" }
+                    ],
+                    readings: [
+                        "Statement of Fundamental Truths (AG)",
+                        "Systematic Theology by Stanley Horton",
+                        "The Spirit and the Church by Gordon Fee",
+                        "What We Believe by the General Council of the Assemblies of God"
+                    ]
+                }
+            ],
+            "Restorationist": [
+                {
+                    id: "churches-of-christ",
+                    name: "Churches of Christ",
+                    icon: "CC",
+                    founded: "1800s, American frontier",
+                    founder: "Restoration Movement leaders (Stone, Campbell)",
+                    tradition: "Restorationist",
+                    foundingHistory: "The Churches of Christ emerged from the American Restoration Movement of the early 1800s, led by Barton Stone and Alexander Campbell. The movement sought to restore New Testament Christianity by abandoning denominational names and creeds, using only the Bible as authority. Stone's Christians and Campbell's Disciples united in 1832, but later divided over instrumental music and missionary societies. The non-instrumental Churches of Christ formally separated by the early 1900s, emphasizing a cappella worship and congregational autonomy.",
+                    theology: [
+                        "Sola scriptura - Bible as only authority, no creeds or hierarchies",
+                        "Restoration principle - return to New Testament church patterns",
+                        "Baptism by immersion for remission of sins - essential for salvation",
+                        "A cappella worship - no instrumental music, following NT example",
+                        "Weekly communion - Lord's Supper observed every Sunday",
+                        "Congregational autonomy - each church independent and self-governing",
+                        "Elders and deacons - biblical leadership with qualified men",
+                        "Premillennialism generally rejected - amillennial views common",
+                        "Works of necessity - baptism and faithful living required"
+                    ],
+                    controversies: [
+                        "Instrumental music debates - split from Disciples over organ use",
+                        "Missionary society disputes - disagreements over cooperative methods",
+                        "Premillennialism controversy (1930s-40s) - divisions over eschatology",
+                        "Institutionalism debates (1950s-60s) - conflicts over church-supported institutions",
+                        "Women's roles restrictions - traditional positions on female participation",
+                        "Fellowship issues - debates over who constitutes faithful Christians",
+                        "Anti-denominationalism claims - criticized for denominational-like behavior"
+                    ],
+                    figures: [
+                        "Alexander Campbell (1788-1866) - Restoration Movement leader, Bethany College founder",
+                        "Barton Stone (1772-1844) - Cane Ridge Revival leader, promoted unity",
+                        "David Lipscomb (1831-1917) - Nashville Bible School founder, influential editor",
+                        "N.B. Hardeman (1874-1965) - Prominent preacher and college president",
+                        "Foy Wallace Jr. (1896-1979) - Influential preacher and editor",
+                        "Marshall Keeble (1878-1968) - Prominent African American evangelist"
+                    ],
+                    impact: "Approximately 1.6 million members in US, concentrated in South and Southwest. Strong international presence through missionary work, particularly in Africa and Latin America. Operates numerous Christian universities including Abilene Christian, Harding, and Pepperdine. Emphasis on biblical scholarship and apologetics. Significant influence on American religious thought regarding biblical authority. Active in disaster relief and humanitarian work.",
+                    timeline: [
+                        { date: "1801", event: "Cane Ridge Revival sparks Restoration Movement" },
+                        { date: "1832", event: "Stone's Christians and Campbell's Disciples unite" },
+                        { date: "1849", event: "American Christian Missionary Society formed" },
+                        { date: "1906", event: "Churches of Christ listed separately in U.S. Census" },
+                        { date: "1930s", event: "Premillennialism controversy divides churches" },
+                        { date: "1950s", event: "Institutionalism debates create further divisions" },
+                        { date: "1960s", event: "Rapid growth through evangelistic campaigns" },
+                        { date: "1990s", event: "International expansion accelerates" }
+                    ],
+                    readings: [
+                        "The Christian System by Alexander Campbell",
+                        "Civil Government by David Lipscomb",
+                        "Searching the Scriptures by various authors",
+                        "Studies in the Bible by Church of Christ scholars"
+                    ]
+                }
+            ],
+            "Evangelical": [
+                {
+                    id: "calvary-chapel",
+                    name: "Calvary Chapel",
+                    icon: "CP",
+                    founded: "1965, Costa Mesa, California",
+                    founder: "Chuck Smith",
+                    tradition: "Evangelical",
+                    foundingHistory: "Calvary Chapel began in 1965 when Chuck Smith took over a small struggling church in Costa Mesa, California. Smith's ministry became central to the Jesus Movement of the late 1960s and early 1970s, attracting thousands of young people, including hippies and surfers, to Christianity. The movement emphasized expository Bible teaching, contemporary worship music, and a casual, welcoming atmosphere. Smith's approach of verse-by-verse Bible teaching through entire books became the hallmark of Calvary Chapel. The movement spread rapidly, with over 1,700 affiliated churches worldwide.",
+                    theology: [
+                        "Expository preaching - systematic verse-by-verse Bible teaching",
+                        "Biblical inerrancy and literal interpretation of Scripture",
+                        "Dispensational premillennialism - belief in rapture and millennium",
+                        "Calvinist-Arminian balance - avoiding extreme positions",
+                        "Believer's baptism by immersion as public declaration",
+                        "Spiritual gifts active today but with biblical guidelines",
+                        "Pastor-teacher model - senior pastor as primary teacher",
+                        "Casual worship style with contemporary Christian music",
+                        "Strong emphasis on evangelism and missions"
+                    ],
+                    controversies: [
+                        "Moses Model leadership - centralized pastoral authority criticized",
+                        "Calvary Chapel Association splits - factions after Chuck Smith's death",
+                        "Charismatic practices debates - tensions over tongues and prophecy",
+                        "Women's roles limitations - traditional complementarian positions",
+                        "Calvary Chapel vs. Vineyard split (1982) - John Wimber left over charismatic emphasis",
+                        "Financial accountability questions - transparency concerns in some churches",
+                        "Doctrinal flexibility concerns - balance between teaching and ministry"
+                    ],
+                    figures: [
+                        "Chuck Smith (1927-2013) - Founder and primary leader, Jesus Movement central figure",
+                        "Greg Laurie (1952-present) - Harvest Crusade evangelist, Harvest Christian Fellowship pastor",
+                        "Skip Heitzig (1955-present) - Calvary Church Albuquerque pastor, radio teacher",
+                        "Jon Courson (1953-present) - Pastor and Bible teacher, creative teaching style",
+                        "Raul Ries (1950-present) - Former Marine, Calvary Chapel Golden Springs pastor",
+                        "Mike MacIntosh (1944-present) - Horizon Christian Fellowship pastor, missionary leader"
+                    ],
+                    impact: "Over 1,700 affiliated churches worldwide with estimated 1+ million attendees. Significant influence on contemporary Christian worship through Maranatha! Music. Major role in Jesus Movement and evangelical church growth. Strong radio and television ministry reaching millions globally. Active in church planting, particularly in developing nations. Influential in pastor training through Bible colleges. Known for evangelistic events and disaster relief.",
+                    timeline: [
+                        { date: "1965", event: "Chuck Smith becomes pastor of small Costa Mesa church" },
+                        { date: "1968", event: "Jesus Movement begins attracting hippies and young people" },
+                        { date: "1971", event: "Maranatha! Music founded, revolutionizes Christian worship" },
+                        { date: "1981", event: "First Calvary Chapel Pastor's Conference held" },
+                        { date: "1982", event: "John Wimber leaves to start Vineyard movement" },
+                        { date: "1990s", event: "Rapid international expansion and church planting" },
+                        { date: "2013", event: "Chuck Smith dies, succession challenges emerge" },
+                        { date: "2016", event: "Calvary Chapel Association formed" }
+                    ],
+                    readings: [
+                        "Harvest by Chuck Smith",
+                        "The Final Act by Chuck Smith",
+                        "Living Water by Chuck Smith",
+                        "Calvary Chapel Distinctives"
+                    ]
+                },
+                {
+                    id: "evangelical-free",
+                    name: "Evangelical Free Church",
+                    icon: "EF",
+                    founded: "1950 (merger), roots to 1884",
+                    founder: "Scandinavian free church immigrants",
+                    tradition: "Evangelical",
+                    foundingHistory: "The Evangelical Free Church of America (EFCA) was formed in **1950** through the merger of the **Swedish Evangelical Free Church** and the **Norwegian-Danish Evangelical Free Association**, both founded by Scandinavian immigrants in the 1880s. These immigrants sought to establish **free churches** independent of state church control, emphasizing **personal conversion**, **biblical authority**, and **congregational autonomy**. The movement grew through immigration, church planting, and emphasis on **evangelical distinctives** while maintaining **denominational flexibility**.",
+                    theology: [
+                        "Biblical inerrancy and authority in original manuscripts",
+                        "Necessity of personal conversion and new birth",
+                        "Salvation by grace through faith alone",
+                        "Congregational autonomy within denominational fellowship",
+                        "Believer's baptism by immersion preferred but not required",
+                        "Premillennial Second Coming of Christ",
+                        "Priesthood of all believers",
+                        "Evangelical distinctives with theological flexibility",
+                        "Great Commission emphasis on evangelism and missions"
+                    ],
+                    controversies: [
+                        "Merger challenges (1950) - combining Swedish and Norwegian traditions",
+                        "Biblical interpretation debates - maintaining inerrancy while allowing flexibility",
+                        "Baptism practices - immersion preferred but not mandated",
+                        "Women's roles discussions - varying positions on female leadership",
+                        "Charismatic gifts debates - openness vs. cessationist positions",
+                        "Denominational identity - balancing evangelical unity with distinctives",
+                        "Contemporary worship tensions - traditional vs. modern styles"
+                    ],
+                    figures: [
+                        "Kevin Kompelien (2021-present) - Current EFCA president",
+                        "Arnold Olson (1946-1976) - Long-serving president during growth period",
+                        "Paul Cedar (1976-1990) - President during expansion and church planting",
+                        "William Hamel (1990-2006) - President, emphasized theological education",
+                        "Greg Strand (1980s-present) - Theologian, doctrinal development leader",
+                        "Ed Stetzer (2019-2021) - Missiologist, church planting advocate"
+                    ],
+                    impact: "Approximately 375,000 members in 1,500 churches across North America. Strong emphasis on church planting with over 100 new churches annually. Operates Trinity Evangelical Divinity School, influential evangelical seminary. Active in international missions through ReachGlobal. Significant influence in evangelical theological education and scholarship. Growing ethnic diversity with Hispanic, Asian, and African American congregations. Known for theological flexibility within evangelical boundaries.",
+                    timeline: [
+                        { date: "1884", event: "Swedish Evangelical Free Church organized" },
+                        { date: "1891", event: "Norwegian-Danish Evangelical Free Association formed" },
+                        { date: "1950", event: "Two groups merge to form Evangelical Free Church of America" },
+                        { date: "1963", event: "Trinity Evangelical Divinity School established" },
+                        { date: "1989", event: "Statement of Faith revised and simplified" },
+                        { date: "2008", event: "ReachGlobal missions agency restructured" },
+                        { date: "2019", event: "Ed Stetzer appointed president" },
+                        { date: "2021", event: "Kevin Kompelien becomes president" }
+                    ],
+                    readings: [
+                        "EFCA Statement of Faith",
+                        "The Evangelical Free Church of America by Arnold Olson",
+                        "Free Church Roots by various authors",
+                        "Trinity Journal (TEDS publication)"
+                    ]
+                }
+            ]
+        };
+
+        const tooltips = {
+            "Sola scriptura": "Scripture alone - the belief that the Bible is the supreme authority for Christian faith and practice",
+            "Sola fide": "Faith alone - salvation comes through faith alone, not through good works",
+            "Sola gratia": "Grace alone - salvation is entirely a gift from God, not earned",
+            "Transubstantiation": "Catholic doctrine that bread and wine become the actual body and blood of Christ",
+            "Theosis": "Orthodox concept of becoming like God through divine grace",
+            "Predestination": "The doctrine that God has predetermined who will be saved",
+            "Apostolic succession": "The belief that church authority comes through an unbroken line from the apostles",
+            "Congregational": "Church governance where each local congregation is autonomous",
+            "Episcopal": "Church governance through bishops in hierarchical structure",
+            "Presbyterian": "Church governance through elected representatives (presbyters/elders)",
+            "Charismata": "Spiritual gifts such as prophecy, healing, and speaking in tongues",
+            "Premillennial": "Belief that Christ will return before a literal 1000-year reign on earth",
+            "Via media": "The middle way - Anglican approach balancing Catholic and Protestant elements",
+            "Filioque": "Latin phrase meaning 'and the Son' - whether Holy Spirit proceeds from Father alone or Father and Son",
+            "Miaphysite": "Oriental Orthodox belief that Christ has one united divine-human nature"
+        };
+
+        let currentDenomination = null;
+        let isComparisonMode = false;
+        let filteredDenominations = [];
+
+        function initializeApp() {
+            renderDenominationList();
+            setupEventListeners();
+            loadDenomination('roman-catholic'); // Load default
+            populateComparisonSelects();
+        }
+
+        function renderDenominationList() {
+            const listContainer = document.getElementById('denominationList');
+            listContainer.innerHTML = '';
+
+            Object.keys(denominationsData).forEach(tradition => {
+                const traditionDiv = document.createElement('div');
+                traditionDiv.className = 'tradition-group';
+                
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'tradition-title';
+                titleDiv.textContent = tradition;
+                traditionDiv.appendChild(titleDiv);
+
+                denominationsData[tradition].forEach(denom => {
+                    const denomDiv = document.createElement('div');
+                    denomDiv.className = 'denomination-item';
+                    denomDiv.onclick = () => loadDenomination(denom.id);
+                    
+                    denomDiv.innerHTML = `
+                        <span class="denomination-icon">${denom.icon}</span>
+                        <span>${denom.name}</span>
+                    `;
+                    
+                    traditionDiv.appendChild(denomDiv);
+                });
+
+                listContainer.appendChild(traditionDiv);
+            });
+        }
+
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+            document.getElementById('traditionFilter').addEventListener('change', handleFilter);
+            document.getElementById('compare1').addEventListener('change', (e) => loadComparison(e.target.value, 1));
+            document.getElementById('compare2').addEventListener('change', (e) => loadComparison(e.target.value, 2));
+        }
+
+        function handleSearch(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const denomItems = document.querySelectorAll('.denomination-item');
+            
+            denomItems.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                const parent = item.closest('.tradition-group');
+                
+                if (text.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                    parent.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Hide empty tradition groups
+            document.querySelectorAll('.tradition-group').forEach(group => {
+                const visibleItems = group.querySelectorAll('.denomination-item[style*="flex"]');
+                if (visibleItems.length === 0 && searchTerm) {
+                    group.style.display = 'none';
+                } else {
+                    group.style.display = 'block';
+                }
+            });
+        }
+
+        function handleFilter(e) {
+            const selectedTradition = e.target.value;
+            const traditionGroups = document.querySelectorAll('.tradition-group');
+            
+            traditionGroups.forEach(group => {
+                const title = group.querySelector('.tradition-title').textContent;
+                if (!selectedTradition || title === selectedTradition) {
+                    group.style.display = 'block';
+                } else {
+                    group.style.display = 'none';
+                }
+            });
+        }
+
+        function loadDenomination(denomId) {
+            if (isComparisonMode) return;
+
+            const denomination = findDenominationById(denomId);
+            if (!denomination) return;
+
+            currentDenomination = denomination;
+            
+            // Update active state
+            document.querySelectorAll('.denomination-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            const activeItem = Array.from(document.querySelectorAll('.denomination-item'))
+                .find(item => item.textContent.trim().includes(denomination.name));
+            if (activeItem) {
+                activeItem.classList.add('active');
+            }
+
+            renderDenominationProfile(denomination);
+        }
+
+        function renderDenominationProfile(denomination) {
+            const profilesContainer = document.getElementById('denominationProfiles');
+            profilesContainer.innerHTML = '';
+
+            const profileDiv = document.createElement('div');
+            profileDiv.className = 'denomination-profile active';
+            
+            profileDiv.innerHTML = `
+                <div class="profile-header">
+                    <div class="profile-icon">${denomination.icon}</div>
+                    <div class="profile-title">
+                        <h2>${denomination.name}</h2>
+                        <div class="profile-subtitle">${denomination.founded}</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title" onclick="toggleSection(this)">
+                        📜 Founding History
+                        <span class="expand-icon">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="founding-history">
+                            <p>${denomination.foundingHistory || 'Detailed founding history not available.'}</p>
+                        </div>
+                        <p><strong>Founded:</strong> ${denomination.founded}</p>
+                        <p><strong>Founder(s):</strong> ${denomination.founder}</p>
+                        ${renderTimeline(denomination.timeline)}
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title" onclick="toggleSection(this)">
+                        📖 Theological Emphases
+                        <span class="expand-icon">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <ul class="theology-list">
+                            ${denomination.theology.map(item => `<li>${addTooltips(item)}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title" onclick="toggleSection(this)">
+                        ⚔️ Controversies & Challenges
+                        <span class="expand-icon">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <ul>
+                            ${denomination.controversies.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title" onclick="toggleSection(this)">
+                        👤 Significant Figures
+                        <span class="expand-icon">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <ul class="figures-list">
+                            ${denomination.figures.map(figure => `<li>${figure}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title" onclick="toggleSection(this)">
+                        🌍 Global Impact
+                        <span class="expand-icon">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <p>${denomination.impact}</p>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title" onclick="toggleSection(this)">
+                        📚 Recommended Readings
+                        <span class="expand-icon">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="readings-list">
+                            <ul>
+                                ${denomination.readings.map(book => `<li>${book}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            profilesContainer.appendChild(profileDiv);
+        }
+
+        function renderTimeline(timeline) {
+            if (!timeline || timeline.length === 0) return '';
+            
+            return `
+                <div class="timeline">
+                    ${timeline.map(item => `
+                        <div class="timeline-item">
+                            <div class="timeline-date">${item.date}</div>
+                            <div class="timeline-content">${item.event}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function addTooltips(text) {
+            let result = text;
+            Object.keys(tooltips).forEach(term => {
+                const regex = new RegExp(`\\b${term}\\b`, 'gi');
+                result = result.replace(regex, `<span class="tooltip" data-tooltip="${tooltips[term]}">${term}</span>`);
+            });
+            return result;
+        }
+
+        function toggleSection(titleElement) {
+            const content = titleElement.nextElementSibling;
+            const icon = titleElement.querySelector('.expand-icon');
+            
+            content.classList.toggle('collapsed');
+            icon.classList.toggle('rotated');
+        }
+
+        function loadRandomDenomination() {
+            const allDenominations = [];
+            Object.values(denominationsData).forEach(tradition => {
+                allDenominations.push(...tradition);
+            });
+            
+            const randomIndex = Math.floor(Math.random() * allDenominations.length);
+            const randomDenom = allDenominations[randomIndex];
+            
+            loadDenomination(randomDenom.id);
+        }
+
+        function toggleComparisonMode() {
+            isComparisonMode = !isComparisonMode;
+            
+            const singleView = document.getElementById('singleView');
+            const comparisonView = document.getElementById('comparisonView');
+            const compareBtn = document.querySelector('.compare-btn');
+            
+            if (isComparisonMode) {
+                singleView.style.display = 'none';
+                comparisonView.classList.add('active');
+                compareBtn.textContent = '📄 Single View';
+            } else {
+                singleView.style.display = 'block';
+                comparisonView.classList.remove('active');
+                compareBtn.textContent = '⚖️ Compare';
+            }
+        }
+
+        function populateComparisonSelects() {
+            const select1 = document.getElementById('compare1');
+            const select2 = document.getElementById('compare2');
+            
+            [select1, select2].forEach(select => {
+                select.innerHTML = '<option value="">Select a denomination...</option>';
+                
+                Object.keys(denominationsData).forEach(tradition => {
+                    const optgroup = document.createElement('optgroup');
+                    optgroup.label = tradition;
+                    
+                    denominationsData[tradition].forEach(denom => {
+                        const option = document.createElement('option');
+                        option.value = denom.id;
+                        option.textContent = denom.name;
+                        optgroup.appendChild(option);
+                    });
+                    
+                    select.appendChild(optgroup);
+                });
+            });
+        }
+
+        function loadComparison(denomId, side) {
+            if (!denomId) return;
+            
+            const denomination = findDenominationById(denomId);
+            if (!denomination) return;
+            
+            const contentDiv = document.getElementById(`compareContent${side}`);
+            
+            contentDiv.innerHTML = `
+                <div class="profile-header">
+                    <div class="profile-icon">${denomination.icon}</div>
+                    <div class="profile-title">
+                        <h3>${denomination.name}</h3>
+                        <div class="profile-subtitle">${denomination.founded}</div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h4>📖 Key Theology</h4>
+                    <ul class="theology-list">
+                        ${denomination.theology.slice(0, 4).map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                </div>
+                
+                <div class="section">
+                    <h4>👤 Notable Figures</h4>
+                    <ul class="figures-list">
+                        ${denomination.figures.slice(0, 3).map(figure => `<li>${figure}</li>`).join('')}
+                    </ul>
+                </div>
+                
+                <div class="section">
+                    <h4>🌍 Global Presence</h4>
+                    <p>${denomination.impact}</p>
+                </div>
+            `;
+        }
+
+        function findDenominationById(id) {
+            for (const tradition of Object.values(denominationsData)) {
+                const found = tradition.find(denom => denom.id === id);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        // Initialize the app when the page loads
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'981a630974854532',t:'MTc1ODI5ODU3OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
